@@ -1,0 +1,36 @@
+
+<!-- Added to the game by build.py, for the Android app only: updates, the Back button, copying and the phone's bars. -->
+<style>
+#upbar{width:100%;min-height:52px;border-radius:14px;background:#ffcf33;color:#10242f;font-weight:700}
+#ver{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px}#ver span{flex:1;font-weight:600}#ver small{display:block;font-weight:500;font-size:14px;color:var(--mut)}
+</style>
+<script>
+{
+const D = window.Droid, VER = '@VERSION@'; let up = null, asked = false, said = '', busy = false;
+const status = t => { said = t; if ($('us')) $('us').textContent = t }, onHome = () => !S && !N && !$('start').hidden;
+const bar = () => { if (!up || !onHome() || $('upbar')) return; document.querySelector('#start header').insertAdjacentHTML('afterend', '<button id="upbar" data-act="upShow">Update needed: tap to get it</button>') };
+A.upShow = () => { if (!up) return; $('dlg').hidden = false; $('dlg').innerHTML = `<div role="alertdialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">Update needed</h2><p><b>Turnaround ${esc(up.name)} is ready.</b> ${up.app ? 'Install it over this one and your airlines will be kept.' : 'Your airlines will be kept.'}</p><p>${esc(up.notes)}</p><button class="btn go wide" data-act="upGo">${up.app ? 'Get the new app' : 'Update now'}</button><button class="btn alt wide" data-act="no">Later</button></div>` };
+A.upGo = () => { A.no(); if (up.app) return D && D.getApp(); if (busy) return; busy = true; save(); toast('Updating. The game restarts in a moment.'); if (D) D.update() };
+A.upCheck = () => { asked = true; status('Checking'); if (D) D.check() };
+window.appNews = (state, name, notes, app) => {
+  if (state === 'ready') { up = { name, notes, app }; status('Version ' + name + ' is ready'); bar(); if (asked || (onHome() && $('dlg').hidden)) A.upShow() }
+  if (state === 'quiet') status('A small fix is ready. It starts next time you open the game.');
+  if (state === 'none') status('You are up to date.');
+  if (state === 'offline' && asked) status('Could not check. Look at your internet and try again.');
+  if (state === 'failed') { busy = false; toast('The update did not download. Check your internet and try again.', 1) }
+  asked = false
+};
+const home0 = lobby; lobby = () => { home0(); bar() };
+const sets0 = homeSettings; homeSettings = () => { sets0(); $('dlg').firstElementChild.insertAdjacentHTML('beforeend', `<div id="ver"><span>Version ${VER}<small id="us" role="status"></small></span>${btn('Check for updates', 'upCheck', '', 'alt')}</div>`); status(said) };
+A.copySave = () => { save(); if (D) D.copy(btoa(unescape(encodeURIComponent(JSON.stringify(S))))); toast('Airline copied.') };
+/* phone Back button: 1 means handled, 0 leaves the app */
+window.appBack = () => {
+  if (!$('dlg').hidden) { A.no(); return 1 } if (!$('pm').hidden) { paceMenu(0); return 1 }
+  if (N) { lobby(); return 1 } if (!S) return 0;
+  if (stackV.length > 1) A.back(); else if (stackV.length) shut(); else lobby(); return 1
+};
+let shown = ''; const bars = () => { const c = S ? field ? '#86b476' : '#4a9fc2' : '#4fa7ca'; if (c !== shown) { shown = c; if (D) D.bar(parseInt(c.slice(1), 16) | 255 << 24, -1, true) } };
+setInterval(bars, 300); bars();
+if (D && (onHome() || S)) D.ok(); if (D) D.check()
+}
+</script>

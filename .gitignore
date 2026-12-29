@@ -1,0 +1,8 @@
+*.jks
+*.keystore
+*.pem
+*.p12
+key/
+*signing-key*
+build/
+__pycache__/

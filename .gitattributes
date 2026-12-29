@@ -1,0 +1,4 @@
+*.html -text
+*.sig binary
+*.apk binary
+*.woff2 binary
